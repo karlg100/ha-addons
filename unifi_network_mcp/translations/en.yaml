@@ -38,6 +38,9 @@ configuration:
   allow_delete:
     name: Allow deleting things
     description: Let Claude delete items. Every change still needs a preview and confirmation.
+  mcp_content_mode:
+    name: Response mode
+    description: "compat (recommended) sends full results as text, which every client can read. adaptive/compact send only a short summary as text and put the data in structuredContent; Claude Desktop through mcp-remote then sees no data."
   log_level:
     name: Log level
 network:

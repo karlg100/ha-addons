@@ -2,7 +2,7 @@ name: UniFi Network MCP
 # Tracks the upstream unifi-network-mcp release pinned in the Dockerfile.
 # Bump both together; a new version here is what makes HA offer an update.
 # A fourth number (0.45.0.1) marks an add-on-only change on the same upstream.
-version: "0.45.1"
+version: "0.45.1.1"
 # Prebuilt, immutable image per version (published by .github/workflows/publish.yaml).
 # HA pulls <image>:<version> instead of building, which is what makes rolling
 # back by restoring a pre-update backup work. Remove this line to build locally.
@@ -34,6 +34,7 @@ options:
   allow_create: false
   allow_update: false
   allow_delete: false
+  mcp_content_mode: compat
   log_level: info
 schema:
   controller_host: str
@@ -50,4 +51,5 @@ schema:
   allow_create: bool
   allow_update: bool
   allow_delete: bool
+  mcp_content_mode: list(compat|adaptive|compact)
   log_level: list(debug|info|warning|error)

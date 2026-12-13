@@ -61,6 +61,8 @@ At startup the add-on tries one login to your console and says in its **Log** ta
 | `could not reach the controller` | Check `controller_host` / `controller_port` |
 | `certificate doesn't match ssl_fingerprint` | The console's certificate changed. Update `ssl_fingerprint`, or check `controller_host` |
 
+If tools succeed but Claude only sees a line like *"… completed successfully. Full result is available in structuredContent."*, set `mcp_content_mode` back to `compat` (the default) and restart the add-on.
+
 If the connector in Claude shows errors like *"Not connected to controller … Forbidden"*, it's the same login problem: check this log first.
 
 ## Updating and rolling back

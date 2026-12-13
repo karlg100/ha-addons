@@ -70,11 +70,17 @@ if [ "$UNIFI_POLICY_CREATE$UNIFI_POLICY_UPDATE$UNIFI_POLICY_DELETE" = "falsefals
   export UNIFI_NETWORK_READ_ONLY=true
 fi
 
+# compat = full results as text. The server's default ("adaptive") sends only a
+# one-line summary as text and puts the data in structuredContent, which relays
+# such as mcp-remote/Claude Desktop don't pass on, so Claude sees no data.
+UNIFI_MCP_CONTENT_MODE="$(opt mcp_content_mode)"
+export UNIFI_MCP_CONTENT_MODE="${UNIFI_MCP_CONTENT_MODE:-compat}"
+
 UNIFI_MCP_LOG_LEVEL="$(opt log_level | tr '[:lower:]' '[:upper:]')"
 export UNIFI_MCP_LOG_LEVEL
 
 echo "[unifi-network-mcp add-on] controller ${UNIFI_HOST} (site ${UNIFI_SITE}); allowed hosts: ${UNIFI_MCP_ALLOWED_HOSTS}"
-echo "[unifi-network-mcp add-on] writes: create=${UNIFI_POLICY_CREATE} update=${UNIFI_POLICY_UPDATE} delete=${UNIFI_POLICY_DELETE}"
+echo "[unifi-network-mcp add-on] writes: create=${UNIFI_POLICY_CREATE} update=${UNIFI_POLICY_UPDATE} delete=${UNIFI_POLICY_DELETE}; response mode: ${UNIFI_MCP_CONTENT_MODE}"
 
 # Plain-language check of the controller login (one attempt, never blocks startup)
 python3 "$(dirname "$0")/preflight.py" || true
