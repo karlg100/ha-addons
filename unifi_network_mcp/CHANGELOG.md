@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.57.4
+
+- Update `unifi-network-mcp` from 0.45.1 to 0.57.4.
+  See the [upstream changelog](https://github.com/sirkirby/unifi-mcp/blob/main/CHANGELOG.md).
+
 ## 0.45.1.1
 
 - Fix: tool results reaching Claude as only a one-line summary ("…Full result is available in structuredContent.") with no data. The add-on now runs the server in `compat` response mode, which sends full results as text. New option `mcp_content_mode` if you ever need the server's own `adaptive` or `compact` modes.
