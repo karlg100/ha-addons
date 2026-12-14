@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.58.0
+
+- Update `unifi-network-mcp` from 0.57.4 to 0.58.0.
+  See the [upstream changelog](https://github.com/sirkirby/unifi-mcp/blob/main/CHANGELOG.md).
+
 ## 0.57.4.1
 
 - Rebuild of 0.57.4 that actually includes the `compat` response mode from 0.45.1.1. The 0.57.4 image had been built before that fix was merged, so it still returned summary-only results. Skip 0.57.4 and install this one.
