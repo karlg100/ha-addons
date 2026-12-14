@@ -1,0 +1,95 @@
+name: Update VictoriaLogs
+
+# VictoriaMetrics/VictoriaLogs is someone else's repo, so its releases can't
+# trigger this workflow directly. Check its release tags daily.
+# "Run workflow" on the Actions tab checks right away.
+on:
+  schedule:
+    - cron: "41 11 * * *"   # daily, ~6-7am Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: write
+  actions: write
+
+concurrency:
+  group: update-victoria-logs
+  cancel-in-progress: false
+
+env:
+  BRANCH: update/victoria-logs
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.bump.outputs.changed }}
+      latest: ${{ steps.bump.outputs.latest }}
+      bump: ${{ steps.bump.outputs.bump }}
+      smoke: ${{ steps.smoke.outcome }}
+      pr: ${{ steps.pr.outputs.pull-request-number }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check VictoriaLogs releases and bump versions
+        id: bump
+        run: sh .github/scripts/bump-victoria-logs.sh
+
+      - name: Smoke-test the new image
+        id: smoke
+        if: steps.bump.outputs.changed == 'true'
+        continue-on-error: true
+        run: sh .github/scripts/smoke-test-victoria-logs.sh
+
+      - name: Open or update the pull request
+        id: pr
+        if: steps.bump.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: ${{ env.BRANCH }}
+          delete-branch: true
+          commit-message: Update VictoriaLogs to ${{ steps.bump.outputs.latest }}
+          title: "Update VictoriaLogs ${{ steps.bump.outputs.current }} → ${{ steps.bump.outputs.latest }}"
+          labels: dependencies, ${{ steps.bump.outputs.bump }}
+          draft: ${{ steps.smoke.outcome != 'success' }}
+          body: |
+            New upstream release of VictoriaLogs: **${{ steps.bump.outputs.current }} → ${{ steps.bump.outputs.latest }}** (${{ steps.bump.outputs.bump }}).
+
+            | | |
+            |---|---|
+            | Smoke test | ${{ steps.smoke.outcome == 'success' && '✅ passed' || '❌ failed — see the workflow log; this PR is a draft and no images were published' }} |
+            | Images | ${{ steps.smoke.outcome == 'success' && 'Being published by the "Publish images" job of this run; wait for it to finish before merging' || 'Not published' }} |
+            | Release notes | https://github.com/VictoriaMetrics/VictoriaLogs/releases/tag/v${{ steps.bump.outputs.latest }} |
+
+            Merging bumps the add-on version, so Home Assistant offers the update on its next repository refresh (or after **Add-on Store → ⋮ → Check for updates**).
+
+            Before merging, skim the release notes for changed or removed command-line flags, especially `-syslog.*`, `-retention*` and `-httpAuth.*`, which the add-on sets.
+
+      - name: Explain a failed pull request
+        if: failure() && steps.pr.outcome == 'failure'
+        run: |
+          echo "::error title=Can't open the update PR::The new version was bumped and smoke-tested, and branch ${BRANCH} was pushed, but GitHub refused to open the pull request. If the error above says Actions isn't permitted to create pull requests, turn on Settings → Actions → General → Workflow permissions → 'Allow GitHub Actions to create and approve pull requests', then re-run this workflow."
+
+  publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true' && needs.update.outputs.smoke == 'success'
+    uses: ./.github/workflows/publish-victoria-logs.yaml
+    with:
+      ref: update/victoria-logs
+
+  automerge:
+    needs: [update, publish]
+    if: >-
+      needs.update.outputs.pr &&
+      vars.AUTO_MERGE_PATCH == 'true' &&
+      needs.update.outputs.bump == 'patch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-merge patch release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr merge "${{ needs.update.outputs.pr }}" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          gh workflow run publish-victoria-logs.yaml --repo "$GITHUB_REPOSITORY" --ref main

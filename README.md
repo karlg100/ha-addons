@@ -8,6 +8,10 @@
 
 Runs the [sirkirby/unifi-mcp](https://github.com/sirkirby/unifi-mcp) Network server so Claude (or any MCP client) can monitor and manage a UniFi network. Read-only by default, bearer-token protected.
 
+### [VictoriaLogs](./victoria_logs)
+
+[VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) log database with a built-in syslog receiver. Point UniFi remote logging at it to keep every AP's and switch's log, searchable from the Home Assistant sidebar.
+
 ## Installing
 
 Click the button above, or in Home Assistant go to **Settings → Add-ons → Add-on Store → ⋮ → Repositories** and add:

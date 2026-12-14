@@ -1,0 +1,54 @@
+name: VictoriaLogs
+# Tracks the upstream VictoriaLogs release pinned in the Dockerfile.
+# Bump both together; a new version here is what makes HA offer an update.
+# A fourth number (1.56.0.1) marks an add-on-only change on the same upstream.
+version: "1.56.0"
+# Prebuilt, immutable image per version (published by .github/workflows/publish-victoria-logs.yaml).
+# Remove this line to have Home Assistant build the image on the device instead.
+image: "ghcr.io/karlg100/{arch}-addon-victoria-logs"
+slug: victoria_logs
+description: Log database with a built-in syslog receiver — keep logs from UniFi APs, switches and other gear
+url: https://github.com/karlg100/ha-addons/tree/main/victoria_logs
+arch:
+  - aarch64
+  - amd64
+# victoria-logs-prod is a static binary; run.sh execs it as PID 1.
+init: false
+ingress: true
+ingress_port: 9428
+ingress_entry: select/vmui/
+panel_icon: mdi:text-box-search-outline
+panel_title: Logs
+webui: "http://[HOST]:[PORT:9428]/select/vmui/"
+# TCP check, so it keeps working when HTTP basic auth is turned on.
+watchdog: "tcp://[HOST]:[PORT:9428]"
+ports:
+  9428/tcp: 9428
+  514/udp: 514
+  514/tcp: 514
+ports_description:
+  9428/tcp: Web UI and query/ingest HTTP API — LAN only, never port-forward
+  514/udp: Syslog (UDP) — point UniFi remote logging here
+  514/tcp: Syslog (TCP)
+# The log database lives in /data/victoria-logs. Leave it out of HA backups:
+# it can be gigabytes and is rebuilt from new logs anyway.
+backup_exclude:
+  - "victoria-logs"
+  - "victoria-logs/*"
+options:
+  retention_period: 30d
+  max_disk_usage: 10GiB
+  timezone: ""
+  http_username: ""
+  http_password: ""
+  log_level: INFO
+  extra_args: []
+schema:
+  retention_period: match(^[0-9]+[hdwy]$)
+  max_disk_usage: match(^([0-9]+(KB|MB|GB|TB|KiB|MiB|GiB|TiB)?)?$)
+  timezone: str?
+  http_username: str?
+  http_password: password?
+  log_level: list(INFO|WARN|ERROR)
+  extra_args:
+    - str
