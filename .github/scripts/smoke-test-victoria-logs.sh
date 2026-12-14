@@ -15,7 +15,9 @@ SYSLOG_PORT=15514
 work="$(mktemp -d)"
 cleanup() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
-  rm -rf "$work"
+  # The container wrote the database as root; remove it the same way.
+  docker run --rm -v "$work:/w" alpine:3.21 rm -rf /w/victoria-logs >/dev/null 2>&1 || true
+  rm -rf "$work" || true
 }
 trap cleanup EXIT
 
@@ -80,5 +82,13 @@ echo "ok: web UI"
 
 [ -d "$work/victoria-logs" ] || fail "no data directory under /data"
 echo "ok: data stored under /data/victoria-logs"
+
+i=0
+until [ "$(docker inspect -f '{{.State.Health.Status}}' "$NAME")" = "healthy" ]; do
+  i=$((i + 1))
+  [ "$i" -lt 40 ] || fail "container never reported healthy"
+  sleep 3
+done
+echo "ok: health check"
 
 echo "Smoke test passed."

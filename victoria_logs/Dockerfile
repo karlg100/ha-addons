@@ -28,4 +28,9 @@ RUN set -eux; \
 COPY run.sh /
 RUN chmod a+x /run.sh
 
+# Lets Supervisor see when VictoriaLogs stops accepting connections and
+# restart it. A TCP check, so it keeps working with basic auth turned on.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD nc -z 127.0.0.1 9428 || exit 1
+
 CMD ["/run.sh"]

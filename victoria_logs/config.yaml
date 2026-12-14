@@ -19,9 +19,6 @@ ingress_port: 9428
 ingress_entry: select/vmui/
 panel_icon: mdi:text-box-search-outline
 panel_title: Logs
-webui: "http://[HOST]:[PORT:9428]/select/vmui/"
-# TCP check, so it keeps working when HTTP basic auth is turned on.
-watchdog: "tcp://[HOST]:[PORT:9428]"
 ports:
   9428/tcp: 9428
   514/udp: 514
