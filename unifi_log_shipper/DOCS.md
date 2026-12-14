@@ -35,7 +35,7 @@ Each line becomes one VictoriaLogs entry:
 | `device_time` | the device's own timestamp |
 | `source` | `ssh` |
 
-`_time` is the device's timestamp. If a device's clock is more than a day off (lines written at boot before NTP has set the clock), the arrival time is used instead and `clock_suspect: true` is added.
+`_time` is the device's timestamp. If a line's timestamp is clearly wrong (more than a day in the future, or more than 30 days old, as with lines written at boot before NTP has set the clock), the arrival time is used instead and `clock_suspect: true` is added. Older history lines read on first connect keep their own time.
 
 ## Searching
 

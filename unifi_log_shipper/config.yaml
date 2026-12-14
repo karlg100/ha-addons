@@ -1,6 +1,6 @@
 name: UniFi Log Shipper
 # Add-on's own version (no upstream). A fourth number marks a packaging-only fix.
-version: "1.0.0.1"
+version: "1.0.1"
 # Prebuilt, immutable image per version (published by .github/workflows/publish-unifi-log-shipper.yaml).
 # Remove this line to have Home Assistant build the image on the device instead.
 image: "ghcr.io/karlg100/{arch}-addon-unifi-log-shipper"
