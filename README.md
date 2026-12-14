@@ -12,6 +12,10 @@ Runs the [sirkirby/unifi-mcp](https://github.com/sirkirby/unifi-mcp) Network ser
 
 [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) log database with a built-in syslog receiver. Point UniFi remote logging at it to keep every AP's and switch's log, searchable from the Home Assistant sidebar.
 
+### [UniFi Log Shipper](./unifi_log_shipper)
+
+Follows each UniFi AP's and switch's own log over SSH and stores every line in VictoriaLogs, so kernel and radio-driver messages survive the device's small buffer and reboots.
+
 ## Installing
 
 Click the button above, or in Home Assistant go to **Settings → Add-ons → Add-on Store → ⋮ → Repositories** and add:
