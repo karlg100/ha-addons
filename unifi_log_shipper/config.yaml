@@ -1,0 +1,42 @@
+name: UniFi Log Shipper
+# Add-on's own version (no upstream). A fourth number marks a packaging-only fix.
+version: "1.0.0"
+# Prebuilt, immutable image per version (published by .github/workflows/publish-unifi-log-shipper.yaml).
+# Remove this line to have Home Assistant build the image on the device instead.
+image: "ghcr.io/karlg100/{arch}-addon-unifi-log-shipper"
+slug: unifi_log_shipper
+description: Streams UniFi AP and switch logs over SSH into VictoriaLogs, so radio and firmware faults outlive the device's tiny log buffer
+url: https://github.com/karlg100/ha-addons/tree/main/unifi_log_shipper
+arch:
+  - aarch64
+  - amd64
+# shipper.py runs as PID 1 and handles SIGTERM itself.
+init: false
+options:
+  victorialogs_url: "http://5a9b87fe-victoria-logs:9428"
+  victorialogs_username: ""
+  victorialogs_password: ""
+  ssh_user: ""
+  devices: []
+  history_lines: 1000
+  timezone: ""
+  drop_patterns:
+    - blebrd
+    - blebr2d
+    - bleconnd
+  forget_host_keys: false
+  log_level: info
+schema:
+  victorialogs_url: url
+  victorialogs_username: str?
+  victorialogs_password: password?
+  ssh_user: str?
+  devices:
+    - name: str
+      host: str
+  history_lines: int(0,20000)
+  timezone: str?
+  drop_patterns:
+    - str
+  forget_host_keys: bool
+  log_level: list(debug|info|warning)

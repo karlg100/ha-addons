@@ -1,0 +1,31 @@
+configuration:
+  victorialogs_url:
+    name: VictoriaLogs URL
+    description: Where to send the logs. The default reaches the VictoriaLogs add-on from this repository; otherwise use http://<home-assistant-ip>:9428.
+  victorialogs_username:
+    name: VictoriaLogs username (optional)
+    description: Only if basic auth is turned on in the VictoriaLogs add-on.
+  victorialogs_password:
+    name: VictoriaLogs password (optional)
+    description: Only if basic auth is turned on in the VictoriaLogs add-on.
+  ssh_user:
+    name: Device SSH username
+    description: The username under UniFi Network → Settings → System → Advanced → Device Authentication.
+  devices:
+    name: Devices
+    description: One entry per AP or switch, with a short name (stored as the 'device' field) and its IP address.
+  history_lines:
+    name: History lines on connect
+    description: How many existing log lines to read from each device when connecting, so a reboot's lead-up is captured. Lines already sent are skipped.
+  timezone:
+    name: Devices' time zone
+    description: Time zone of the devices' clocks (UniFi uses the site's). Empty uses Home Assistant's time zone.
+  drop_patterns:
+    name: Lines to skip
+    description: Regular expressions; matching lines are not stored. The defaults skip the Bluetooth daemons' constant reconnect errors.
+  forget_host_keys:
+    name: Forget saved host keys
+    description: Turn on once after replacing or factory-resetting a device so its new SSH host key is accepted, then turn it off again.
+  log_level:
+    name: Log level
+    description: This add-on's own log level.
