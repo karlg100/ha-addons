@@ -43,6 +43,10 @@ BATCH_MAX = 500          # lines per POST
 BATCH_WAIT = 2.0         # seconds to wait for a batch to fill
 QUEUE_MAX = 100_000      # lines held while VictoriaLogs is unreachable
 CLOCK_SLACK = timedelta(days=1)
+# History read on first connect can be days old. A stamp older than this is
+# taken as a clock that NTP had not set yet (1970, or "Jan  1" on switches,
+# whose log lines carry no year).
+HISTORY_WINDOW = timedelta(days=30)
 
 log = logging.getLogger("shipper")
 stop = threading.Event()
@@ -157,9 +161,10 @@ def parse(line: str, device: str, ip: str, tz: ZoneInfo) -> dict:
 
     if stamp is not None:
         rec["device_time"] = stamp.isoformat()
-    # Trust the device clock unless it is more than a day off (e.g. boot
-    # lines written before NTP set the clock); then use the arrival time.
-    if stamp is not None and abs(stamp - now) <= CLOCK_SLACK:
+    # Trust the device clock unless it is clearly wrong: in the future, or
+    # older than HISTORY_WINDOW (boot lines written before NTP set the clock).
+    # History lines read on first connect keep their real time.
+    if stamp is not None and -HISTORY_WINDOW <= stamp - now <= CLOCK_SLACK:
         rec["_time"] = stamp.isoformat()
     else:
         rec["_time"] = now.isoformat()
