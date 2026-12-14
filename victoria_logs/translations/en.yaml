@@ -1,0 +1,26 @@
+configuration:
+  retention_period:
+    name: Keep logs for
+    description: How long logs are kept, e.g. 30d, 12w, 1y.
+  max_disk_usage:
+    name: Disk cap
+    description: Drop the oldest days once the database passes this size, e.g. 10GiB. Empty or 0 turns the cap off.
+  timezone:
+    name: Senders' time zone
+    description: Time zone of the devices' clocks, used for syslog timestamps that don't carry one. Empty uses Home Assistant's time zone.
+  http_username:
+    name: Web UI username (optional)
+    description: Turns on basic auth for the web UI and API. Set both username and password, or neither.
+  http_password:
+    name: Web UI password (optional)
+    description: Password for basic auth.
+  log_level:
+    name: Log level
+    description: VictoriaLogs' own log level.
+  extra_args:
+    name: Extra flags
+    description: Additional VictoriaLogs command-line flags, one per entry.
+network:
+  9428/tcp: Web UI and HTTP API (LAN only)
+  514/udp: Syslog (UDP)
+  514/tcp: Syslog (TCP)
