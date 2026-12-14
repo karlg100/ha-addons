@@ -17,7 +17,8 @@ The web UI is also in the Home Assistant sidebar as **Logs**. Keep both ports on
 |---|---|
 | `retention_period` | How long logs are kept, e.g. `30d`, `12w`, `1y`. Default `30d` |
 | `max_disk_usage` | Also drop the oldest days once the database passes this size, e.g. `10GiB`. Empty or `0` turns the cap off |
-| `timezone` | Time zone of the senders' clocks, used for RFC 3164 timestamps, which don't carry one. Empty uses Home Assistant's time zone |
+| `use_receive_time` | Stamp each line with the time it arrived instead of the sender's clock. On by default: RFC 3164 timestamps carry no time zone, and senders disagree (a UniFi console sends UTC, its APs local time) |
+| `timezone` | Only when `use_receive_time` is off: the time zone of the senders' clocks. Empty uses Home Assistant's time zone |
 | `http_username` / `http_password` | Optional basic auth for the web UI and API. Set both or neither |
 | `log_level` | VictoriaLogs' own log level |
 | `extra_args` | Extra [VictoriaLogs flags](https://docs.victoriametrics.com/victorialogs/#list-of-command-line-flags), one per entry, e.g. `-syslog.ignoreFields.udp=proc_id` |
@@ -50,6 +51,8 @@ From a script:
 ```
 curl http://<ha-ip>:9428/select/logsql/query --data-urlencode 'query=_time:1h BcnCheck'
 ```
+
+Events from the UniFi console itself arrive in CEF format. They have no `_msg`; the text is in `cef.name` and `cef.extension.msg`, e.g. `_time:1d app_name:CEF cef.extension.msg:~"Syslog"`.
 
 See the [LogsQL docs](https://docs.victoriametrics.com/victorialogs/logsql/) for the full language.
 

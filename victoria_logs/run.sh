@@ -36,6 +36,17 @@ set -- \
   -syslog.useRemoteIP.udp=true \
   -syslog.useRemoteIP.tcp=true
 
+# Senders disagree about time zones (a UniFi console sends UTC, the APs local
+# time) and RFC 3164 timestamps don't say which. On a LAN the receive time is
+# accurate to milliseconds, so use it unless told otherwise.
+RECEIVE_TIME="$(opt use_receive_time)"
+if [ "$RECEIVE_TIME" != "false" ]; then
+  set -- "$@" -syslog.useLocalTimestamp.udp=true -syslog.useLocalTimestamp.tcp=true
+  TS_NOTE="receive time"
+else
+  TS_NOTE="sender's clock, read as $SYSLOG_TZ"
+fi
+
 if [ -n "$MAX_DISK" ] && [ "$MAX_DISK" != "0" ]; then
   set -- "$@" -retention.maxDiskSpaceUsageBytes="$MAX_DISK"
 fi
@@ -63,6 +74,6 @@ $EXTRA
 EOF
 fi
 
-log "retention ${RETENTION:-30d}, disk cap ${MAX_DISK:-none}, syslog time zone $SYSLOG_TZ"
+log "retention ${RETENTION:-30d}, disk cap ${MAX_DISK:-none}, timestamps from $TS_NOTE"
 log "syslog on UDP/TCP $SYSLOG_ADDR, web UI and API on $HTTP_ADDR"
 exec "$BIN" "$@"

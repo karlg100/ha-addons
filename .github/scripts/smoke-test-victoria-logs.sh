@@ -24,7 +24,7 @@ trap cleanup EXIT
 docker build -t "$IMAGE" "$ADDON_DIR"
 
 jq -n '{
-  retention_period: "30d", max_disk_usage: "1GiB", timezone: "America/New_York",
+  retention_period: "30d", max_disk_usage: "1GiB", use_receive_time: true, timezone: "America/New_York",
   http_username: "", http_password: "", log_level: "INFO", extra_args: []
 }' > "$work/options.json"
 chmod 777 "$work"
@@ -54,14 +54,16 @@ until curl -fsS "$base/health" >/dev/null 2>&1; do
 done
 echo "ok: HTTP up"
 
-stamp="$(TZ=America/New_York date '+%b %e %H:%M:%S')"
+# A UTC timestamp, the way a UniFi console sends one. With use_receive_time on
+# it must still land at "now", which the _time:5m queries below require.
+stamp="$(TZ=UTC date '+%b %e %H:%M:%S')"
 printf '<4>%s smoketest kernel: smoke-udp BcnCheck nobcn\n' "$stamp" \
   | nc -u -w1 127.0.0.1 "$SYSLOG_PORT" || true
 printf '<30>%s smoketest switch: smoke-tcp TRAPMGR Link Down\n' "$stamp" \
   | nc -w1 127.0.0.1 "$SYSLOG_PORT" || true
 
 found() {
-  curl -fsS "$base/select/logsql/query" --data-urlencode "query=_time:1h $1" | grep -q "$1"
+  curl -fsS "$base/select/logsql/query" --data-urlencode "query=_time:5m $1" | grep -q "$1"
 }
 i=0
 until found smoke-udp && found smoke-tcp; do
@@ -71,7 +73,7 @@ until found smoke-udp && found smoke-tcp; do
 done
 echo "ok: syslog over UDP and TCP is stored and searchable"
 
-curl -fsS "$base/select/logsql/query" --data-urlencode 'query=_time:1h smoke-udp' \
+curl -fsS "$base/select/logsql/query" --data-urlencode 'query=_time:5m smoke-udp' \
   | jq -e '.hostname == "smoketest" and (.remote_ip | length > 0)' >/dev/null \
   || fail "hostname or remote_ip missing from the stored line"
 echo "ok: hostname and remote_ip recorded"

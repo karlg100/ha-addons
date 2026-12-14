@@ -5,9 +5,12 @@ configuration:
   max_disk_usage:
     name: Disk cap
     description: Drop the oldest days once the database passes this size, e.g. 10GiB. Empty or 0 turns the cap off.
+  use_receive_time:
+    name: Timestamp with receive time
+    description: Stamp each line with the time it arrived instead of the sender's clock. Keeps logs from senders in different time zones (a UniFi console sends UTC, its APs local time) in the right order.
   timezone:
     name: Senders' time zone
-    description: Time zone of the devices' clocks, used for syslog timestamps that don't carry one. Empty uses Home Assistant's time zone.
+    description: Only used when 'Timestamp with receive time' is off. Time zone of the devices' clocks, for syslog timestamps that don't carry one. Empty uses Home Assistant's time zone.
   http_username:
     name: Web UI username (optional)
     description: Turns on basic auth for the web UI and API. Set both username and password, or neither.
