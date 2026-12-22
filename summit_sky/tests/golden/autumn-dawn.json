@@ -60,6 +60,24 @@
    ]
   }
  ],
+ "events": [
+  {
+   "type": "meteor-shower",
+   "name": "Draconid",
+   "short": "Draconids",
+   "stage": "just past their peak",
+   "zhr": 10,
+   "radiant": [
+    262.0,
+    54.0
+   ],
+   "solar_longitude": 197.099,
+   "text": "Draconid meteors just past their peak, up to 10/hour",
+   "radiant_alt": 8.6,
+   "radiant_az": 4.79,
+   "radiant_direction": "N"
+  }
+ ],
  "projection": {
   "center": [
    310,

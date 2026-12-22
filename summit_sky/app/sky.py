@@ -10,6 +10,7 @@ from math import *
 from zoneinfo import ZoneInfo
 from datetime import datetime, timedelta, timezone
 import json,os
+import events as sky_events
 import astronomy as ax
 import ephem
 from PIL import Image,ImageDraw,ImageFont,ImageChops
@@ -83,7 +84,9 @@ def compute(now,button=False):
   m[k]=local(ev).isoformat() if ev else None
  planets=[body(n,t,obs) for n in PLANETS]
  planets=sorted([b for b in planets if b['xy']],key=lambda b:-b['alt'])
- return dict(time=date.isoformat(),preview=preview,requested_at=now.isoformat(),moon=m,planets=planets)
+ # meteor showers, lunar eclipses and close pairings tonight (add-on: events.py)
+ events=sky_events.tonight(date,obs,ZONE,m,planets)
+ return dict(time=date.isoformat(),preview=preview,requested_at=now.isoformat(),moon=m,planets=planets,events=events)
 def stars(date):
  o=ephem.Observer();o.lat=str(os.environ['SUMMIT_LAT']);o.lon=str(os.environ['SUMMIT_LON'])
  o.date=date.astimezone(UTC).replace(tzinfo=None)
@@ -222,6 +225,24 @@ def render(data):
   lay(b,l,t,'sky-label',text=st,px=20,weight=700,font='Inter',category='constellation' if const else ('star' if st=='Polaris' else 'solar system'))
   return True
  for name,x,y,r in objects:label(name,x,y,r)
+ # a meteor shower's radiant: a small burst, labelled with the shower
+ for e in data.get('events',[]):
+  if e.get('type')!='meteor-shower':continue
+  o=ephem.Observer();o.lat=str(os.environ['SUMMIT_LAT']);o.lon=str(os.environ['SUMMIT_LON'])
+  o.date=date.astimezone(UTC).replace(tzinfo=None);o.pressure=1010;o.temp=10
+  star=ephem.FixedBody();star._epoch=ephem.J2000
+  star._ra=radians(e['radiant'][0]);star._dec=radians(e['radiant'][1]);star.compute(o)
+  ralt=degrees(star.alt);raz=degrees(star.az)
+  e['radiant_alt']=round(ralt,2);e['radiant_az']=round(raz,2);e['radiant_direction']=compass(raz)
+  if ralt<=0:continue
+  x,y=project(raz,ralt)
+  if hypot(x-CX,y-CY)>R-12:continue
+  dot(x,y,12,1)
+  for k in range(8):
+   a=radians(k*45);d.line((x+4*cos(a),y+4*sin(a),x+10*cos(a),y+10*sin(a)),0,2)
+  dot(x,y,2)
+  blockers.append((x-12,y-12,x+12,y+12))
+  label(e['short'],x,y,14)
  if 11767 in marks:
   x,y=marks[11767][:2]
   if not any(intersects((x-9,y-9,x+9,y+9),b) for b in blockers):
@@ -255,10 +276,12 @@ def render(data):
  rule(556)
  tx('PLANETS',626,585,20,'l',2)
  tx('FACING '+compass(DECK),1160,585,20,'r',2)
- planets=data['planets']
+ planets=data['planets'];events=data.get('events',[])
+ # with events below, three or more planets go two to a row
+ compact=len(planets)>4 or (bool(events) and len(planets)>2)
  if not planets:tx('None at this hour',626,637,26)
  for i,b in enumerate(planets):
-  if len(planets)>4:
+  if compact:
    x=626+(i%2)*276;y=628+(i//2)*37
    tx(b['name'],x,y,26)
    tx(f"{b['alt']:.0f}° {b['direction']}",x+245,y,20,'r')
@@ -267,7 +290,19 @@ def render(data):
    tx(b['name'],626,y,26)
    tx(f"{b['alt']:.0f}° {b['direction']}",809,y,20)
    tx(relative(b['az']),1160,y,20,'r')
- if len(planets)<3:
+ rows=((len(planets)+1)//2 if compact else len(planets)) or 1
+ last=628+(rows-1)*37
+ slots=[y for y in (697,726) if y>=last+32]
+ if events:
+  for e,y in zip(events[-len(slots):] if len(slots)<len(events) else events,slots[-len(events):]):
+   t=e['text']
+   while ink(t).width>512 and ' (' in t:t=t[:t.rindex(' (')]
+   while ink(t).width>512 and ', ' in t:t=t[:t.rindex(', ')]
+   while ink(t).width>512 and ' ' in t:t=t[:t.rindex(' ')]
+   spark(634,y,8)
+   tx(t,648,y,20)
+   items.append(dict(kind='event',type=e['type'],text=t,centerY=y))
+ elif len(planets)<3:
   tx('Center is overhead. The rim is the horizon.',626,724,20)
  return chart.crop((40,210,1160,746)),items
 if __name__=='__main__':

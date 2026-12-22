@@ -2,6 +2,12 @@
 
 A star chart for tonight, as seen from your deck. The add-on draws it with the Stargazer's Summit design kit's renderer: stars brighter than magnitude 4.8, familiar constellation lines with up to five names, the Moon drawn in its real phase and turned the way it appears, and any of Mercury, Venus, Mars, Jupiter and Saturn above the horizon. A side panel gives the phase and illuminated share, moonrise and moonset, and each planet's height, compass point and which way to turn from the deck.
 
+Special events that night get a line under the planets (up to two, most notable first):
+
+- **Lunar eclipses** visible from the house that night: total (with the time the Moon turns red), partial or penumbral.
+- **Meteor showers** within a couple of days of their peak, and the strongest ones (Perseids, Geminids, Quadrantids, Eta Aquariids) while active. The radiant, where the meteors seem to come from, is marked on the map with the shower's name. Peaks follow the International Meteor Organization's list by the Sun's position, so they're right every year. The rate is the ideal hourly rate; the line says so when a bright Moon will hide the faint ones.
+- **Close pairings**: the Moon and a planet, or two planets, within 3° of each other.
+
 The chart is a dial: the center is overhead, the rim is the horizon, and the direction the deck faces is at the bottom. It's geometric, with standard refraction: hills, trees, the roof and clouds aren't modelled.
 
 ## Setup

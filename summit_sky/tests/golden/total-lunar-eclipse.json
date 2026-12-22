@@ -1,0 +1,64 @@
+{
+ "kind": "sky-map",
+ "x": 40,
+ "y": 210,
+ "w": 550,
+ "h": 536,
+ "renderer": "Sky/sky.py",
+ "time": "2026-03-03T05:30:00-05:00",
+ "preview": false,
+ "requested_at": "2026-03-03T05:30:00-05:00",
+ "moon": {
+  "name": "Moon",
+  "alt": 8.19653,
+  "az": 270.54358,
+  "direction": "W",
+  "xy": [
+   115,
+   559
+  ],
+  "face": [
+   0.007185625316914987,
+   0.025444871238236633
+  ],
+  "map_face": [
+   -0.020601880900900166,
+   0.01657218111386236
+  ],
+  "fraction": 0.9999670638872513,
+  "elongation": 179.41476,
+  "phase": "Full moon",
+  "rise": "2026-03-02T16:52:41.490153-05:00",
+  "set": "2026-03-03T06:20:38.634232-05:00"
+ },
+ "planets": [],
+ "events": [
+  {
+   "type": "lunar-eclipse",
+   "kind": "total",
+   "peak": "2026-03-03T06:33:40.289136-05:00",
+   "text": "Total lunar eclipse: Moon red 6:03 AM to 7:03 AM",
+   "totality": [
+    "2026-03-03T06:03:57.900364-05:00",
+    "2026-03-03T07:03:22.677907-05:00"
+   ]
+  }
+ ],
+ "projection": {
+  "center": [
+   310,
+   476
+  ],
+  "horizon_radius": 233,
+  "deck_true_azimuth": 337.5,
+  "deck": "bottom",
+  "overhead": "center"
+ },
+ "labels": [
+  "Ursa Major",
+  "Cassiopeia",
+  "Cygnus",
+  "Leo",
+  "Lyra"
+ ]
+}

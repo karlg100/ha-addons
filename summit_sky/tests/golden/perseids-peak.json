@@ -1,0 +1,78 @@
+{
+ "kind": "sky-map",
+ "x": 40,
+ "y": 210,
+ "w": 550,
+ "h": 536,
+ "renderer": "Sky/sky.py",
+ "time": "2026-08-12T23:30:00-04:00",
+ "preview": false,
+ "requested_at": "2026-08-12T23:30:00-04:00",
+ "moon": {
+  "name": "Moon",
+  "alt": -28.43203,
+  "az": 331.61376,
+  "direction": "NNW",
+  "xy": null,
+  "face": [
+   0.0962173733656753,
+   -0.007725112861061145
+  ],
+  "map_face": [
+   0.09650230335128775,
+   0.0021830606958888384
+  ],
+  "fraction": 0.0023411728348963767,
+  "elongation": 5.52204,
+  "phase": "New moon",
+  "rise": "2026-08-13T06:42:38.291482-04:00",
+  "set": "2026-08-12T20:00:35.739772-04:00"
+ },
+ "planets": [
+  {
+   "name": "Saturn",
+   "alt": 15.53259,
+   "az": 100.69544,
+   "direction": "E",
+   "xy": [
+    471,
+    370
+   ]
+  }
+ ],
+ "events": [
+  {
+   "type": "meteor-shower",
+   "name": "Perseid",
+   "short": "Perseids",
+   "stage": "peak tonight",
+   "zhr": 100,
+   "radiant": [
+    48.0,
+    58.0
+   ],
+   "solar_longitude": 140.428,
+   "text": "Perseid meteors peak tonight, up to 100/hour",
+   "radiant_alt": 29.37,
+   "radiant_az": 35.7,
+   "radiant_direction": "NE"
+  }
+ ],
+ "projection": {
+  "center": [
+   310,
+   476
+  ],
+  "horizon_radius": 233,
+  "deck_true_azimuth": 337.5,
+  "deck": "bottom",
+  "overhead": "center"
+ },
+ "labels": [
+  "Ursa Major",
+  "Cassiopeia",
+  "Cygnus",
+  "Pegasus",
+  "Lyra"
+ ]
+}

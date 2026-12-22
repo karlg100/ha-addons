@@ -63,6 +63,24 @@
    ]
   }
  ],
+ "events": [
+  {
+   "type": "meteor-shower",
+   "name": "Geminid",
+   "short": "Geminids",
+   "stage": "active",
+   "zhr": 150,
+   "radiant": [
+    112.0,
+    33.0
+   ],
+   "solar_longitude": 267.25,
+   "text": "Geminid meteor shower active, a few an hour (bright Moon)",
+   "radiant_alt": 60.0,
+   "radiant_az": 99.75,
+   "radiant_direction": "E"
+  }
+ ],
  "projection": {
   "center": [
    310,

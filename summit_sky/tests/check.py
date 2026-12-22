@@ -28,6 +28,11 @@ CASES = {
     "summer-dusk": ("sky", "2026-07-04T22:30:00-04:00"),
     "autumn-dawn": ("sky", "2026-10-10T05:30:00-04:00"),
     "daytime-preview": ("preview", "2026-12-18T12:00:00-05:00"),
+    # special events: meteor shower peaks (radiant drawn), lunar eclipses
+    "ursids-peak": ("sky", "2026-12-21T23:00:00-05:00"),
+    "perseids-peak": ("sky", "2026-08-12T23:30:00-04:00"),
+    "total-lunar-eclipse": ("sky", "2026-03-03T05:30:00-05:00"),
+    "partial-lunar-eclipse": ("sky", "2026-08-28T00:10:00-04:00"),
 }
 failures = []
 
@@ -91,6 +96,9 @@ def compare(name, kind, at):
         for k in ("alt", "az"):
             expect(abs(planets[p][k] - ref_planets[p][k]) <= DEG, f"{name}: {p} {k} {planets[p][k]} vs {ref_planets[p][k]}")
     expect(m["labels"] == ref["labels"], f"{name}: labels {m['labels']} vs {ref['labels']}")
+    got = [(e["type"], e["text"]) for e in m.get("events", [])]
+    want = [(e["type"], e["text"]) for e in ref.get("events", [])]
+    expect(got == want, f"{name}: events {got} vs {want}")
 
 
 def main():
