@@ -1,6 +1,6 @@
 # Summit Night Sky
 
-A star chart for tonight, as seen from your deck. The add-on draws it with the Stargazer's Summit design kit's renderer: stars brighter than magnitude 4.8, familiar constellation lines with up to five names, the Moon drawn in its real phase and turned the way it appears, and any of Mercury, Venus, Mars, Jupiter and Saturn above the horizon. A side panel gives the phase and illuminated share, moonrise and moonset, and each planet's height, compass point and which way to turn from the deck.
+A star chart for tonight, as seen from your deck. The add-on draws it with the Stargazer's Summit design kit's renderer: stars brighter than magnitude 4.8, familiar constellation lines with up to five names, the Moon drawn in its real phase with its seas and craters (dithered), turned the way it hangs in the sky, and any of Mercury, Venus, Mars, Jupiter and Saturn above the horizon. A side panel gives the phase and illuminated share, moonrise and moonset, and each planet's height, compass point and which way to turn from the deck.
 
 Special events that night get a line under the planets (up to two, most notable first):
 
@@ -40,4 +40,4 @@ The Python packages and the base image are pinned, so a version always draws the
 
 ## Credits
 
-Star positions: the [ESA Hipparcos catalogue](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239) (I/239, via CDS VizieR), 1,263 stars, computed with [PyEphem](https://rhodesmill.org/pyephem/). Moon, Sun, planets, rise and set: [Astronomy Engine](https://github.com/cosinekitty/astronomy). Lettering: [Inter](https://rsms.me/inter/) (SIL Open Font License). Design and renderer: the Stargazer's Summit e-paper design kit.
+Star positions: the [ESA Hipparcos catalogue](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239) (I/239, via CDS VizieR), 1,263 stars, computed with [PyEphem](https://rhodesmill.org/pyephem/). Moon, Sun, planets, rise and set: [Astronomy Engine](https://github.com/cosinekitty/astronomy). Moon surface: NASA's [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) LROC colour map (NASA/Goddard Space Flight Center/Arizona State University; public domain), as grey. Lettering: [Inter](https://rsms.me/inter/) (SIL Open Font License). Design and renderer: the Stargazer's Summit e-paper design kit.

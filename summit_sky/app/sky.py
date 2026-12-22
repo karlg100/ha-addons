@@ -74,6 +74,12 @@ def compute(now,button=False):
  az=radians(rotate(direct['az']))
  m['map_face']=[sin(az)*up-cos(az)*right,cos(az)*up+sin(az)*right]
  m['fraction']=ax.Illumination(ax.Body.Moon,t).phase_fraction
+ # parallactic angle: how far celestial (and so lunar) north leans from
+ # straight up, clockwise as seen; the textured Moon is turned by it
+ eq=ax.Equator(ax.Body.Moon,t,obs,True,True)
+ ha=radians((ax.SiderealTime(t)*15+obs.longitude-eq.ra*15)%360)
+ phi,dec=radians(obs.latitude),radians(eq.dec)
+ m['north']=round(degrees(atan2(sin(ha),tan(phi)*cos(dec)-sin(dec)*cos(ha))),2)
  phase=ax.MoonPhase(t)
  m['elongation']=round(phase,5)
  m['phase']=('New moon' if min(phase,360-phase)<6 else 'Full moon' if abs(phase-180)<6 else 'First quarter' if abs(phase-90)<6 else 'Last quarter' if abs(phase-270)<6 else ('Waxing ' if phase<180 else 'Waning ')+('gibbous' if 90<phase<270 else 'crescent'))
@@ -120,6 +126,44 @@ def ink(s,z=20,tr=0):
  else:d.text((4,4),s,font=f,anchor='lt',fill=0)
  b=im.point(lambda p:255 if p>137 else 0,mode='1')
  return b.crop(ImageChops.invert(b.convert('L')).getbbox())
+@lru_cache(None)
+def moon_map():
+ # NASA LROC WAC colour mosaic (CGI Moon Kit) as grey, equirectangular,
+ # longitude -180..180 left to right. Stretched for paper: the near side's
+ # dark seas (~10th percentile) to 15% grey, bright highlands to white.
+ im=Image.open(HERE/'moon.png').convert('L')
+ lo,hi=81,175
+ return im.point(lambda v:max(0,min(255,round(38+(v-lo)*217/(hi-lo))))),im.size
+# 4x4 ordered (Bayer) dither: steadier than error diffusion on a small disk
+BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
+def textured(radius,frac,vec,north):
+ """The Moon with its seas: the lit part shaded from the albedo map and
+ dithered to black and white (4x4 ordered); night side and rim in ink. vec is
+ the bright limb's direction and north the lunar north pole's angle from up,
+ clockwise, both in the picture (y down)."""
+ r=radius;tex,(W,H)=moon_map();px=tex.load()
+ im=Image.new('1',(2*r+1,)*2,1)
+ x0,y0=vec;l=hypot(x0,y0) or 1;x0/=l;y0/=l
+ c=2*frac-1;s=sqrt(max(0,1-c*c))
+ nq=radians(north);nx,ny=sin(nq),-cos(nq)   # north, in the picture
+ ex,ey=cos(nq),sin(nq)                      # lunar east: right, with north up
+ rim=(r-(3 if r>=30 else 2))**2
+ for i in range(-r,r+1):
+  for j in range(-r,r+1):
+   rho=i*i+j*j
+   if rho>r*r:continue
+   ink=True
+   if rho<rim:
+    z=sqrt(r*r-rho)
+    lit=s*(x0*i+y0*j)+c*z
+    if lit>=0:
+     u=(i*ex+j*ey)/r;v=(i*nx+j*ny)/r
+     lon=degrees(atan2(u,z/r));lat=degrees(asin(max(-1,min(1,v))))
+     a=px[min(W-1,int((lon+180)/360*W)),min(H-1,int((90-lat)/180*H))]/255
+     a*=min(1,0.35+lit/(0.12*r))   # a slightly soft terminator
+     ink=a*16<=BAYER[(j+r)%4][(i+r)%4]+0.5
+   if ink:im.putpixel((i+r,j+r),0)
+ return im
 def disk(radius,frac,vec):
  r=radius;im=Image.new('1',(2*r+1,)*2,1)
  x,y=vec;l=hypot(x,y) or 1;x/=l;y/=l
@@ -133,7 +177,7 @@ def clear_badge(m):
  # A phase-aware replacement for the generic clear-night symbol.
  a=Image.new('1',(112,112),1);d=ImageDraw.Draw(a)
  if m['xy']:
-  a.paste(disk(40,m['fraction'],m['face']),(8,24))
+  a.paste(textured(40,m['fraction'],m['face'],m.get('north',0)),(8,24))
   sparks=[(88,18,14),(99,47,9),(54,10,8)]
  else:
   sparks=[(46,50,35),(84,24,15),(83,77,21),(20,90,11),(13,22,8)]
@@ -263,7 +307,7 @@ def render(data):
  tx(('TONIGHT' if data['preview'] else 'FROM THE DECK'),1160,236,20,'r',2)
  tx(hm(date)+' '+date.tzname(),1160,276,26,'r')
  rule(311)
- lay(disk(57,moon['fraction'],moon['face']),627,331,'moon-phase',fraction=moon['fraction'],bright_direction=moon['face'])
+ lay(textured(57,moon['fraction'],moon['face'],moon.get('north',0)),627,331,'moon-phase',fraction=moon['fraction'],bright_direction=moon['face'])
  tx(moon['phase'],770,349,30)
  tx(f"{moon['fraction']:.0%} illuminated",770,391,26)
  where=f"{moon['alt']:.0f}° {moon['direction']}  ·  {relative(moon['az'])}" if moon['xy'] else 'Below the horizon'
