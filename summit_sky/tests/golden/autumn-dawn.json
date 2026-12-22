@@ -1,0 +1,80 @@
+{
+ "kind": "sky-map",
+ "x": 40,
+ "y": 210,
+ "w": 550,
+ "h": 536,
+ "renderer": "Sky/sky.py",
+ "time": "2026-10-10T05:30:00-04:00",
+ "preview": false,
+ "requested_at": "2026-10-10T05:30:00-04:00",
+ "moon": {
+  "name": "Moon",
+  "alt": -14.51245,
+  "az": 88.58219,
+  "direction": "E",
+  "xy": null,
+  "face": [
+   -0.07850623856252743,
+   0.013954927904135328
+  ],
+  "map_face": [
+   0.04126008723187136,
+   0.06823177198098002
+  ],
+  "fraction": 0.0017795608341432123,
+  "elongation": 356.81366,
+  "phase": "New moon",
+  "rise": "2026-10-10T06:54:10.538948-04:00",
+  "set": "2026-10-09T17:29:30.904021-04:00"
+ },
+ "planets": [
+  {
+   "name": "Mars",
+   "alt": 48.98691,
+   "az": 113.89858,
+   "direction": "ESE",
+   "xy": [
+    383,
+    399
+   ]
+  },
+  {
+   "name": "Jupiter",
+   "alt": 36.27466,
+   "az": 105.43033,
+   "direction": "ESE",
+   "xy": [
+    420,
+    391
+   ]
+  },
+  {
+   "name": "Saturn",
+   "alt": 9.08721,
+   "az": 263.68674,
+   "direction": "W",
+   "xy": [
+    109,
+    534
+   ]
+  }
+ ],
+ "projection": {
+  "center": [
+   310,
+   476
+  ],
+  "horizon_radius": 233,
+  "deck_true_azimuth": 337.5,
+  "deck": "bottom",
+  "overhead": "center"
+ },
+ "labels": [
+  "Orion",
+  "Ursa Major",
+  "Cassiopeia",
+  "Leo",
+  "Pegasus"
+ ]
+}

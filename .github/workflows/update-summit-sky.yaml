@@ -1,0 +1,104 @@
+name: Update Summit Night Sky dependencies
+
+# The add-on pins its Python packages (requirements.txt) and its base image
+# (Dockerfile, by digest) so each published version renders exactly the same
+# chart. This moves them forward daily: bump, run the golden-chart smoke
+# test, open (or refresh) one PR, and publish its images before merge.
+# "Run workflow" on the Actions tab checks right away.
+on:
+  schedule:
+    - cron: "41 11 * * *"   # daily, ~6-7am Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: write
+  actions: write
+
+concurrency:
+  group: update-summit-sky
+  cancel-in-progress: false
+
+env:
+  BRANCH: update/summit-sky
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.bump.outputs.changed }}
+      latest: ${{ steps.bump.outputs.latest }}
+      bump: ${{ steps.bump.outputs.bump }}
+      smoke: ${{ steps.smoke.outcome }}
+      pr: ${{ steps.pr.outputs.pull-request-number }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check PyPI and the base image, bump versions
+        id: bump
+        run: python3 .github/scripts/bump-summit-sky.py
+
+      - name: Smoke-test the new image (golden charts)
+        id: smoke
+        if: steps.bump.outputs.changed == 'true'
+        continue-on-error: true
+        run: sh .github/scripts/smoke-test-summit-sky.sh
+
+      - name: Open or update the pull request
+        id: pr
+        if: steps.bump.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          # One fixed branch: newer releases update the open PR
+          # instead of opening another one.
+          branch: ${{ env.BRANCH }}
+          delete-branch: true
+          commit-message: Update Summit Night Sky dependencies (${{ steps.bump.outputs.latest }})
+          title: "Summit Night Sky ${{ steps.bump.outputs.current }} → ${{ steps.bump.outputs.latest }}: dependency updates"
+          labels: dependencies, ${{ steps.bump.outputs.bump }}
+          draft: ${{ steps.smoke.outcome != 'success' }}
+          body: |
+            Dependency updates for the Summit Night Sky add-on (largest step: **${{ steps.bump.outputs.bump }}**):
+
+            ${{ steps.bump.outputs.summary }}
+
+            | | |
+            |---|---|
+            | Smoke test | ${{ steps.smoke.outcome == 'success' && '✅ passed: charts match the golden renders, badge and daylight handling OK' || '❌ failed — see the workflow log; this PR is a draft and no images were published' }} |
+            | Images | ${{ steps.smoke.outcome == 'success' && 'Being published by the "Publish images" job of this run; wait for it to finish before merging' || 'Not published' }} |
+
+            If the golden check failed only because a library now draws a label or star a pixel differently, look at the charts, then refresh the references: run the image, `docker exec <container> python3 /tests/check.py --update` with `summit_sky/tests` mounted read-write, and commit `summit_sky/tests/golden/`.
+
+            Merging bumps the add-on version, so Home Assistant offers the update on its next repository refresh. Tick **Create backup** in HA's update dialog so you can roll back.
+
+      - name: Explain a failed pull request
+        if: failure() && steps.pr.outcome == 'failure'
+        run: |
+          echo "::error title=Can't open the update PR::The versions were bumped and smoke-tested, and branch ${BRANCH} was pushed, but GitHub refused to open the pull request. If the error above says Actions isn't permitted to create pull requests, turn on Settings → Actions → General → Workflow permissions → 'Allow GitHub Actions to create and approve pull requests', then re-run this workflow."
+
+  # Publish the new version's images from the PR branch before merge, so HA
+  # never sees a version whose image doesn't exist yet.
+  publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true' && needs.update.outputs.smoke == 'success'
+    uses: ./.github/workflows/publish-summit-sky.yaml
+    with:
+      ref: update/summit-sky
+
+  automerge:
+    needs: [update, publish]
+    if: >-
+      needs.update.outputs.pr &&
+      vars.AUTO_MERGE_PATCH == 'true' &&
+      needs.update.outputs.bump == 'patch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-merge patch-level updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr merge "${{ needs.update.outputs.pr }}" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          # A merge made with this workflow's token doesn't fire the push-triggered
+          # publish run, so start it explicitly to tag and release the version.
+          gh workflow run publish-summit-sky.yaml --repo "$GITHUB_REPOSITORY" --ref main

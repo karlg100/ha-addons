@@ -1,0 +1,6 @@
+# Pinned so every published version renders the same chart. The update
+# workflow (.github/workflows/update-summit-sky.yaml) moves these forward.
+astronomy-engine==2.1.19
+ephem==4.2.1
+pillow==13.0.0
+tzdata==2026.6

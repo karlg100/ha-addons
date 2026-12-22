@@ -16,6 +16,10 @@ Runs the [sirkirby/unifi-mcp](https://github.com/sirkirby/unifi-mcp) Network ser
 
 Follows each UniFi AP's and switch's own log over SSH and stores every line in VictoriaLogs, so kernel and radio-driver messages survive the device's small buffer and reboots.
 
+### [Summit Night Sky](./summit_sky)
+
+Tonight's star chart, Moon phase and planets as seen from your deck, rendered for the Stargazer's Summit e-paper frame (and shown in the sidebar). Location comes from Home Assistant.
+
 ## Installing
 
 Click the button above, or in Home Assistant go to **Settings → Add-ons → Add-on Store → ⋮ → Repositories** and add:

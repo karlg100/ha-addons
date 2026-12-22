@@ -1,0 +1,60 @@
+{
+ "kind": "sky-map",
+ "x": 40,
+ "y": 210,
+ "w": 550,
+ "h": 536,
+ "renderer": "Sky/sky.py",
+ "time": "2026-07-04T22:30:00-04:00",
+ "preview": false,
+ "requested_at": "2026-07-04T22:30:00-04:00",
+ "moon": {
+  "name": "Moon",
+  "alt": -6.73738,
+  "az": 93.32397,
+  "direction": "E",
+  "xy": null,
+  "face": [
+   -0.772948933896526,
+   0.34184112690505547
+  ],
+  "map_face": [
+   0.6444062321156554,
+   0.5468510020709465
+  ],
+  "fraction": 0.7709518290860979,
+  "elongation": 237.30638,
+  "phase": "Waning gibbous",
+  "rise": "2026-07-04T23:07:10.514497-04:00",
+  "set": "2026-07-04T09:37:05.071327-04:00"
+ },
+ "planets": [
+  {
+   "name": "Venus",
+   "alt": 2.48483,
+   "az": 288.60523,
+   "direction": "WNW",
+   "xy": [
+    139,
+    625
+   ]
+  }
+ ],
+ "projection": {
+  "center": [
+   310,
+   476
+  ],
+  "horizon_radius": 233,
+  "deck_true_azimuth": 337.5,
+  "deck": "bottom",
+  "overhead": "center"
+ },
+ "labels": [
+  "Ursa Major",
+  "Cassiopeia",
+  "Cygnus",
+  "Leo",
+  "Lyra"
+ ]
+}
