@@ -1,0 +1,72 @@
+{
+ "kind": "sky-map",
+ "x": 40,
+ "y": 210,
+ "w": 550,
+ "h": 536,
+ "renderer": "Sky/sky.py",
+ "time": "2026-08-28T00:10:00-04:00",
+ "preview": false,
+ "requested_at": "2026-08-28T00:10:00-04:00",
+ "moon": {
+  "name": "Moon",
+  "alt": 35.07421,
+  "az": 169.14426,
+  "direction": "S",
+  "xy": [
+   281,
+   337
+  ],
+  "face": [
+   0.003040693837888379,
+   0.005828259846294592
+  ],
+  "map_face": [
+   -0.004154459524764134,
+   -0.005094594970044114
+  ],
+  "fraction": 0.9999835288824095,
+  "north": -7.87,
+  "elongation": 179.9254,
+  "phase": "Full moon",
+  "rise": "2026-08-27T19:19:08.565807-04:00",
+  "set": "2026-08-28T06:25:20.003844-04:00"
+ },
+ "planets": [
+  {
+   "name": "Saturn",
+   "alt": 32.16583,
+   "az": 121.6582,
+   "direction": "ESE",
+   "xy": [
+    398,
+    355
+   ]
+  }
+ ],
+ "events": [
+  {
+   "type": "lunar-eclipse",
+   "kind": "partial",
+   "peak": "2026-08-28T00:12:49.076783-04:00",
+   "text": "Partial lunar eclipse, deepest at 12:12 AM"
+  }
+ ],
+ "projection": {
+  "center": [
+   310,
+   476
+  ],
+  "horizon_radius": 233,
+  "deck_true_azimuth": 337.5,
+  "deck": "bottom",
+  "overhead": "center"
+ },
+ "labels": [
+  "Ursa Major",
+  "Cassiopeia",
+  "Cygnus",
+  "Pegasus",
+  "Auriga"
+ ]
+}

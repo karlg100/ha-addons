@@ -1,6 +1,12 @@
 # Summit Night Sky
 
-A star chart for tonight, as seen from your deck. The add-on draws it with the Stargazer's Summit design kit's renderer: stars brighter than magnitude 4.8, familiar constellation lines with up to five names, the Moon drawn in its real phase and turned the way it appears, and any of Mercury, Venus, Mars, Jupiter and Saturn above the horizon. A side panel gives the phase and illuminated share, moonrise and moonset, and each planet's height, compass point and which way to turn from the deck.
+A star chart for tonight, as seen from your deck. The add-on draws it with the Stargazer's Summit design kit's renderer: stars brighter than magnitude 4.8, familiar constellation lines with up to five names, the Moon drawn in its real phase with its seas and craters (dithered), turned the way it hangs in the sky, and any of Mercury, Venus, Mars, Jupiter and Saturn above the horizon. A side panel gives the phase and illuminated share, moonrise and moonset, and each planet's height, compass point and which way to turn from the deck.
+
+Special events that night get a line under the planets (up to two, most notable first):
+
+- **Lunar eclipses** visible from the house that night: total (with the time the Moon turns red), partial or penumbral.
+- **Meteor showers** within a couple of days of their peak, and the strongest ones (Perseids, Geminids, Quadrantids, Eta Aquariids) while active. The radiant, where the meteors seem to come from, is marked on the map with the shower's name. Peaks follow the International Meteor Organization's list by the Sun's position, so they're right every year. The rate is the ideal hourly rate; the line says so when a bright Moon will hide the faint ones.
+- **Close pairings**: the Moon and a planet, or two planets, within 3° of each other.
 
 The chart is a dial: the center is overhead, the rim is the horizon, and the direction the deck faces is at the bottom. It's geometric, with standard refraction: hills, trees, the roof and clouds aren't modelled.
 
@@ -34,4 +40,4 @@ The Python packages and the base image are pinned, so a version always draws the
 
 ## Credits
 
-Star positions: the [ESA Hipparcos catalogue](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239) (I/239, via CDS VizieR), 1,263 stars, computed with [PyEphem](https://rhodesmill.org/pyephem/). Moon, Sun, planets, rise and set: [Astronomy Engine](https://github.com/cosinekitty/astronomy). Lettering: [Inter](https://rsms.me/inter/) (SIL Open Font License). Design and renderer: the Stargazer's Summit e-paper design kit.
+Star positions: the [ESA Hipparcos catalogue](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239) (I/239, via CDS VizieR), 1,263 stars, computed with [PyEphem](https://rhodesmill.org/pyephem/). Moon, Sun, planets, rise and set: [Astronomy Engine](https://github.com/cosinekitty/astronomy). Moon surface: NASA's [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) LROC colour map (NASA/Goddard Space Flight Center/Arizona State University; public domain), as grey. Lettering: [Inter](https://rsms.me/inter/) (SIL Open Font License). Design and renderer: the Stargazer's Summit e-paper design kit.

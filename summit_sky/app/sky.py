@@ -10,6 +10,7 @@ from math import *
 from zoneinfo import ZoneInfo
 from datetime import datetime, timedelta, timezone
 import json,os
+import events as sky_events
 import astronomy as ax
 import ephem
 from PIL import Image,ImageDraw,ImageFont,ImageChops
@@ -73,6 +74,12 @@ def compute(now,button=False):
  az=radians(rotate(direct['az']))
  m['map_face']=[sin(az)*up-cos(az)*right,cos(az)*up+sin(az)*right]
  m['fraction']=ax.Illumination(ax.Body.Moon,t).phase_fraction
+ # parallactic angle: how far celestial (and so lunar) north leans from
+ # straight up, clockwise as seen; the textured Moon is turned by it
+ eq=ax.Equator(ax.Body.Moon,t,obs,True,True)
+ ha=radians((ax.SiderealTime(t)*15+obs.longitude-eq.ra*15)%360)
+ phi,dec=radians(obs.latitude),radians(eq.dec)
+ m['north']=round(degrees(atan2(sin(ha),tan(phi)*cos(dec)-sin(dec)*cos(ha))),2)
  phase=ax.MoonPhase(t)
  m['elongation']=round(phase,5)
  m['phase']=('New moon' if min(phase,360-phase)<6 else 'Full moon' if abs(phase-180)<6 else 'First quarter' if abs(phase-90)<6 else 'Last quarter' if abs(phase-270)<6 else ('Waxing ' if phase<180 else 'Waning ')+('gibbous' if 90<phase<270 else 'crescent'))
@@ -83,7 +90,9 @@ def compute(now,button=False):
   m[k]=local(ev).isoformat() if ev else None
  planets=[body(n,t,obs) for n in PLANETS]
  planets=sorted([b for b in planets if b['xy']],key=lambda b:-b['alt'])
- return dict(time=date.isoformat(),preview=preview,requested_at=now.isoformat(),moon=m,planets=planets)
+ # meteor showers, lunar eclipses and close pairings tonight (add-on: events.py)
+ events=sky_events.tonight(date,obs,ZONE,m,planets)
+ return dict(time=date.isoformat(),preview=preview,requested_at=now.isoformat(),moon=m,planets=planets,events=events)
 def stars(date):
  o=ephem.Observer();o.lat=str(os.environ['SUMMIT_LAT']);o.lon=str(os.environ['SUMMIT_LON'])
  o.date=date.astimezone(UTC).replace(tzinfo=None)
@@ -117,6 +126,44 @@ def ink(s,z=20,tr=0):
  else:d.text((4,4),s,font=f,anchor='lt',fill=0)
  b=im.point(lambda p:255 if p>137 else 0,mode='1')
  return b.crop(ImageChops.invert(b.convert('L')).getbbox())
+@lru_cache(None)
+def moon_map():
+ # NASA LROC WAC colour mosaic (CGI Moon Kit) as grey, equirectangular,
+ # longitude -180..180 left to right. Stretched for paper: the near side's
+ # dark seas (~10th percentile) to 15% grey, bright highlands to white.
+ im=Image.open(HERE/'moon.png').convert('L')
+ lo,hi=81,175
+ return im.point(lambda v:max(0,min(255,round(38+(v-lo)*217/(hi-lo))))),im.size
+# 4x4 ordered (Bayer) dither: steadier than error diffusion on a small disk
+BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
+def textured(radius,frac,vec,north):
+ """The Moon with its seas: the lit part shaded from the albedo map and
+ dithered to black and white (4x4 ordered); night side and rim in ink. vec is
+ the bright limb's direction and north the lunar north pole's angle from up,
+ clockwise, both in the picture (y down)."""
+ r=radius;tex,(W,H)=moon_map();px=tex.load()
+ im=Image.new('1',(2*r+1,)*2,1)
+ x0,y0=vec;l=hypot(x0,y0) or 1;x0/=l;y0/=l
+ c=2*frac-1;s=sqrt(max(0,1-c*c))
+ nq=radians(north);nx,ny=sin(nq),-cos(nq)   # north, in the picture
+ ex,ey=cos(nq),sin(nq)                      # lunar east: right, with north up
+ rim=(r-(3 if r>=30 else 2))**2
+ for i in range(-r,r+1):
+  for j in range(-r,r+1):
+   rho=i*i+j*j
+   if rho>r*r:continue
+   ink=True
+   if rho<rim:
+    z=sqrt(r*r-rho)
+    lit=s*(x0*i+y0*j)+c*z
+    if lit>=0:
+     u=(i*ex+j*ey)/r;v=(i*nx+j*ny)/r
+     lon=degrees(atan2(u,z/r));lat=degrees(asin(max(-1,min(1,v))))
+     a=px[min(W-1,int((lon+180)/360*W)),min(H-1,int((90-lat)/180*H))]/255
+     a*=min(1,0.35+lit/(0.12*r))   # a slightly soft terminator
+     ink=a*16<=BAYER[(j+r)%4][(i+r)%4]+0.5
+   if ink:im.putpixel((i+r,j+r),0)
+ return im
 def disk(radius,frac,vec):
  r=radius;im=Image.new('1',(2*r+1,)*2,1)
  x,y=vec;l=hypot(x,y) or 1;x/=l;y/=l
@@ -130,7 +177,7 @@ def clear_badge(m):
  # A phase-aware replacement for the generic clear-night symbol.
  a=Image.new('1',(112,112),1);d=ImageDraw.Draw(a)
  if m['xy']:
-  a.paste(disk(40,m['fraction'],m['face']),(8,24))
+  a.paste(textured(40,m['fraction'],m['face'],m.get('north',0)),(8,24))
   sparks=[(88,18,14),(99,47,9),(54,10,8)]
  else:
   sparks=[(46,50,35),(84,24,15),(83,77,21),(20,90,11),(13,22,8)]
@@ -222,6 +269,24 @@ def render(data):
   lay(b,l,t,'sky-label',text=st,px=20,weight=700,font='Inter',category='constellation' if const else ('star' if st=='Polaris' else 'solar system'))
   return True
  for name,x,y,r in objects:label(name,x,y,r)
+ # a meteor shower's radiant: a small burst, labelled with the shower
+ for e in data.get('events',[]):
+  if e.get('type')!='meteor-shower':continue
+  o=ephem.Observer();o.lat=str(os.environ['SUMMIT_LAT']);o.lon=str(os.environ['SUMMIT_LON'])
+  o.date=date.astimezone(UTC).replace(tzinfo=None);o.pressure=1010;o.temp=10
+  star=ephem.FixedBody();star._epoch=ephem.J2000
+  star._ra=radians(e['radiant'][0]);star._dec=radians(e['radiant'][1]);star.compute(o)
+  ralt=degrees(star.alt);raz=degrees(star.az)
+  e['radiant_alt']=round(ralt,2);e['radiant_az']=round(raz,2);e['radiant_direction']=compass(raz)
+  if ralt<=0:continue
+  x,y=project(raz,ralt)
+  if hypot(x-CX,y-CY)>R-12:continue
+  dot(x,y,12,1)
+  for k in range(8):
+   a=radians(k*45);d.line((x+4*cos(a),y+4*sin(a),x+10*cos(a),y+10*sin(a)),0,2)
+  dot(x,y,2)
+  blockers.append((x-12,y-12,x+12,y+12))
+  label(e['short'],x,y,14)
  if 11767 in marks:
   x,y=marks[11767][:2]
   if not any(intersects((x-9,y-9,x+9,y+9),b) for b in blockers):
@@ -242,7 +307,7 @@ def render(data):
  tx(('TONIGHT' if data['preview'] else 'FROM THE DECK'),1160,236,20,'r',2)
  tx(hm(date)+' '+date.tzname(),1160,276,26,'r')
  rule(311)
- lay(disk(57,moon['fraction'],moon['face']),627,331,'moon-phase',fraction=moon['fraction'],bright_direction=moon['face'])
+ lay(textured(57,moon['fraction'],moon['face'],moon.get('north',0)),627,331,'moon-phase',fraction=moon['fraction'],bright_direction=moon['face'])
  tx(moon['phase'],770,349,30)
  tx(f"{moon['fraction']:.0%} illuminated",770,391,26)
  where=f"{moon['alt']:.0f}° {moon['direction']}  ·  {relative(moon['az'])}" if moon['xy'] else 'Below the horizon'
@@ -255,10 +320,12 @@ def render(data):
  rule(556)
  tx('PLANETS',626,585,20,'l',2)
  tx('FACING '+compass(DECK),1160,585,20,'r',2)
- planets=data['planets']
+ planets=data['planets'];events=data.get('events',[])
+ # with events below, three or more planets go two to a row
+ compact=len(planets)>4 or (bool(events) and len(planets)>2)
  if not planets:tx('None at this hour',626,637,26)
  for i,b in enumerate(planets):
-  if len(planets)>4:
+  if compact:
    x=626+(i%2)*276;y=628+(i//2)*37
    tx(b['name'],x,y,26)
    tx(f"{b['alt']:.0f}° {b['direction']}",x+245,y,20,'r')
@@ -267,7 +334,19 @@ def render(data):
    tx(b['name'],626,y,26)
    tx(f"{b['alt']:.0f}° {b['direction']}",809,y,20)
    tx(relative(b['az']),1160,y,20,'r')
- if len(planets)<3:
+ rows=((len(planets)+1)//2 if compact else len(planets)) or 1
+ last=628+(rows-1)*37
+ slots=[y for y in (697,726) if y>=last+32]
+ if events:
+  for e,y in zip(events[-len(slots):] if len(slots)<len(events) else events,slots[-len(events):]):
+   t=e['text']
+   while ink(t).width>512 and ' (' in t:t=t[:t.rindex(' (')]
+   while ink(t).width>512 and ', ' in t:t=t[:t.rindex(', ')]
+   while ink(t).width>512 and ' ' in t:t=t[:t.rindex(' ')]
+   spark(634,y,8)
+   tx(t,648,y,20)
+   items.append(dict(kind='event',type=e['type'],text=t,centerY=y))
+ elif len(planets)<3:
   tx('Center is overhead. The rim is the horizon.',626,724,20)
  return chart.crop((40,210,1160,746)),items
 if __name__=='__main__':

@@ -1,6 +1,6 @@
 name: Summit Night Sky
 # Add-on's own version. Dependency updates bump the patch number.
-version: "1.0.0"
+version: "1.1.0"
 # Prebuilt, immutable image per version (published by .github/workflows/publish-summit-sky.yaml).
 # Remove this line to have Home Assistant build the image on the device instead.
 image: "ghcr.io/karlg100/{arch}-addon-summit-sky"

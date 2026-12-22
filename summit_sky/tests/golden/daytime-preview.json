@@ -26,6 +26,7 @@
    0.2647503266930893
   ],
   "fraction": 0.6900109317424044,
+  "north": 32.64,
   "elongation": 112.26483,
   "phase": "Waxing gibbous",
   "rise": "2026-12-18T12:06:15.840956-05:00",
@@ -51,6 +52,24 @@
     541,
     460
    ]
+  }
+ ],
+ "events": [
+  {
+   "type": "meteor-shower",
+   "name": "Geminid",
+   "short": "Geminids",
+   "stage": "active",
+   "zhr": 150,
+   "radiant": [
+    112.0,
+    33.0
+   ],
+   "solar_longitude": 267.165,
+   "text": "Geminid meteor shower active, a few an hour (bright Moon)",
+   "radiant_alt": 38.59,
+   "radiant_az": 78.82,
+   "radiant_direction": "E"
   }
  ],
  "projection": {

@@ -23,6 +23,7 @@
    0.06823177198098002
   ],
   "fraction": 0.0017795608341432123,
+  "north": -46.53,
   "elongation": 356.81366,
   "phase": "New moon",
   "rise": "2026-10-10T06:54:10.538948-04:00",
@@ -58,6 +59,24 @@
     109,
     534
    ]
+  }
+ ],
+ "events": [
+  {
+   "type": "meteor-shower",
+   "name": "Draconid",
+   "short": "Draconids",
+   "stage": "just past their peak",
+   "zhr": 10,
+   "radiant": [
+    262.0,
+    54.0
+   ],
+   "solar_longitude": 197.099,
+   "text": "Draconid meteors just past their peak, up to 10/hour",
+   "radiant_alt": 8.6,
+   "radiant_az": 4.79,
+   "radiant_direction": "N"
   }
  ],
  "projection": {

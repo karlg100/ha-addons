@@ -1,0 +1,102 @@
+{
+ "kind": "sky-map",
+ "x": 40,
+ "y": 210,
+ "w": 550,
+ "h": 536,
+ "renderer": "Sky/sky.py",
+ "time": "2026-12-21T23:00:00-05:00",
+ "preview": false,
+ "requested_at": "2026-12-21T23:00:00-05:00",
+ "moon": {
+  "name": "Moon",
+  "alt": 65.49748,
+  "az": 226.09631,
+  "direction": "SW",
+  "xy": [
+   251,
+   453
+  ],
+  "face": [
+   0.36823723850366,
+   0.27947095841759645
+  ],
+  "map_face": [
+   -0.3945797929539485,
+   0.2408515464182666
+  ],
+  "fraction": 0.9446120502837589,
+  "north": 34.83,
+  "elongation": 153.13997,
+  "phase": "Waxing gibbous",
+  "rise": "2026-12-21T13:35:22.485228-05:00",
+  "set": "2026-12-22T05:56:29.955516-05:00"
+ },
+ "planets": [
+  {
+   "name": "Jupiter",
+   "alt": 23.61566,
+   "az": 94.16948,
+   "direction": "E",
+   "xy": [
+    464,
+    399
+   ]
+  },
+  {
+   "name": "Saturn",
+   "alt": 14.14764,
+   "az": 257.17037,
+   "direction": "WSW",
+   "xy": [
+    116,
+    509
+   ]
+  },
+  {
+   "name": "Mars",
+   "alt": 13.86418,
+   "az": 87.70453,
+   "direction": "E",
+   "xy": [
+    495,
+    408
+   ]
+  }
+ ],
+ "events": [
+  {
+   "type": "meteor-shower",
+   "name": "Ursid",
+   "short": "Ursids",
+   "stage": "peak tonight",
+   "zhr": 10,
+   "radiant": [
+    217.0,
+    76.0
+   ],
+   "solar_longitude": 270.304,
+   "text": "Ursid meteors peak tonight, up to 10/hour (bright Moon)",
+   "radiant_alt": 33.25,
+   "radiant_az": 11.36,
+   "radiant_direction": "NNE"
+  }
+ ],
+ "projection": {
+  "center": [
+   310,
+   476
+  ],
+  "horizon_radius": 233,
+  "deck_true_azimuth": 337.5,
+  "deck": "bottom",
+  "overhead": "center"
+ },
+ "labels": [
+  "Orion",
+  "Ursa Major",
+  "Cassiopeia",
+  "Cygnus",
+  "Leo"
+ ]
+}
