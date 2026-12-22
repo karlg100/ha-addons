@@ -1,0 +1,18 @@
+configuration:
+  latitude:
+    name: Latitude (optional)
+    description: Leave empty to use Home Assistant's home location.
+  longitude:
+    name: Longitude (optional)
+    description: Leave empty to use Home Assistant's home location. West is negative.
+  timezone:
+    name: Time zone (optional)
+    description: For the times on the chart, e.g. America/New_York. Leave empty to use Home Assistant's.
+  deck_bearing:
+    name: Deck bearing
+    description: The direction the deck faces, in degrees clockwise from true north (0 = north, 90 = east). The chart is turned so this direction is at the bottom. 337.5 is north-northwest.
+  log_level:
+    name: Log level
+    description: How much the add-on writes to its log.
+network:
+  8099/tcp: Chart downloads for the e-paper frame

@@ -1,0 +1,83 @@
+{
+ "kind": "sky-map",
+ "x": 40,
+ "y": 210,
+ "w": 550,
+ "h": 536,
+ "renderer": "Sky/sky.py",
+ "time": "2026-12-18T23:00:00-05:00",
+ "preview": false,
+ "requested_at": "2026-12-18T23:00:00-05:00",
+ "moon": {
+  "name": "Moon",
+  "alt": 29.51854,
+  "az": 256.58259,
+  "direction": "WSW",
+  "xy": [
+   155,
+   501
+  ],
+  "face": [
+   0.37480072433742717,
+   0.8446235455574466
+  ],
+  "map_face": [
+   -0.7748682017613171,
+   0.5034320078948842
+  ],
+  "fraction": 0.69834840627213,
+  "elongation": 113.30806,
+  "phase": "Waxing gibbous",
+  "rise": "2026-12-18T12:06:15.840184-05:00",
+  "set": "2026-12-19T01:59:27.843685-05:00"
+ },
+ "planets": [
+  {
+   "name": "Jupiter",
+   "alt": 21.43207,
+   "az": 92.03888,
+   "direction": "E",
+   "xy": [
+    471,
+    402
+   ]
+  },
+  {
+   "name": "Saturn",
+   "alt": 16.14075,
+   "az": 254.97771,
+   "direction": "WSW",
+   "xy": [
+    120,
+    501
+   ]
+  },
+  {
+   "name": "Mars",
+   "alt": 12.35756,
+   "az": 86.01096,
+   "direction": "E",
+   "xy": [
+    501,
+    412
+   ]
+  }
+ ],
+ "projection": {
+  "center": [
+   310,
+   476
+  ],
+  "horizon_radius": 233,
+  "deck_true_azimuth": 337.5,
+  "deck": "bottom",
+  "overhead": "center"
+ },
+ "labels": [
+  "Orion",
+  "Ursa Major",
+  "Cassiopeia",
+  "Cygnus",
+  "Leo"
+ ]
+}
