@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+Dependency updates:
+
+- Base image `python:3.13-slim` rebuilt upstream (608ead88b4be → 8ecf205d1da0): Debian security fixes and Python patch releases
+
 ## 1.1.0
 
 - Special events on the chart: meteor showers near their peak (or strong ones while active), with the radiant marked on the map; total, partial and penumbral lunar eclipses visible that night; the Moon and planets, or two planets, within 3° of each other. Up to two lines under the planets.
