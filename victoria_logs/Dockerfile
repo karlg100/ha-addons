@@ -2,7 +2,7 @@
 # the add-on options), tzdata (for -syslog.timezone) and CA certificates.
 FROM alpine:3.21
 
-ARG VICTORIALOGS_VERSION=1.56.0
+ARG VICTORIALOGS_VERSION=1.57.0
 # Set by docker buildx (amd64/arm64). Falls back to uname -m when HA builds
 # the image on the device.
 ARG TARGETARCH
