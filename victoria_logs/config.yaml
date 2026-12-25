@@ -2,7 +2,7 @@ name: VictoriaLogs
 # Tracks the upstream VictoriaLogs release pinned in the Dockerfile.
 # Bump both together; a new version here is what makes HA offer an update.
 # A fourth number (1.56.0.1) marks an add-on-only change on the same upstream.
-version: "1.56.0.1"
+version: "1.57.0"
 # Prebuilt, immutable image per version (published by .github/workflows/publish-victoria-logs.yaml).
 # Remove this line to have Home Assistant build the image on the device instead.
 image: "ghcr.io/karlg100/{arch}-addon-victoria-logs"
