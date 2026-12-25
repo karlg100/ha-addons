@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.64.0
+
+- Update `unifi-network-mcp` from 0.58.0 to 0.64.0.
+  See the [upstream changelog](https://github.com/sirkirby/unifi-mcp/blob/main/CHANGELOG.md).
+
 ## 0.58.0
 
 - Update `unifi-network-mcp` from 0.57.4 to 0.58.0.
